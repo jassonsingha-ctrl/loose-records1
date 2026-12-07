@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loose Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#2f4bd8; --ink:#0d0d0d; --paper:#f6f3fa;
+  --pink:#ff8fb8; --sun:#ffd23f; --flame:#ff5a36; --mint:#8fe3c0;
+  --display:"Bagel Fat One","Arial Black",Impact,sans-serif;
+  --body:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px}
+body{min-height:100vh;padding-bottom:150px;position:relative}
+/* print grain */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px}
+header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;margin-bottom:34px}
+h1{font-family:var(--display);font-weight:400;color:var(--paper);font-size:clamp(64px,13vw,168px);line-height:.8;letter-spacing:-.02em;
+  text-shadow:6px 6px 0 var(--ink)}
+h1 span{display:block;margin-left:.9em;color:var(--sun)}
+.note{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px 16px;max-width:260px;transform:rotate(2.5deg);font-size:15px;line-height:1.35}
+.tools{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:30px}
+input[type=text]{font:inherit;background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:10px 14px;min-width:0}
+input[type=text]:focus{outline:3px solid var(--sun);outline-offset:2px}
+#q{flex:1 1 220px}#link{flex:2 1 280px}#ttl{flex:1 1 160px}
+button{font:inherit;font-weight:700;cursor:pointer;color:var(--ink);background:var(--sun);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:10px 16px}
+button:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--ink)}
+button:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 26px}
+.card{position:relative;text-align:left;padding:0;background:var(--paper);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--ink);display:block;width:100%}
+.card:nth-child(4n+1){transform:rotate(-1.2deg)}.card:nth-child(4n+2){transform:rotate(.8deg)}
+.card:nth-child(4n+3){transform:rotate(-.5deg)}.card:nth-child(4n){transform:rotate(1.4deg)}
+.card:hover{transform:translate(3px,3px) rotate(0);box-shadow:4px 4px 0 var(--ink)}
+.card.on{background:var(--sun)}
+.art{display:block;width:100%;aspect-ratio:1;border-bottom:3px solid var(--ink);background:var(--paper)}
+.meta{display:block;padding:10px 12px 12px}
+.meta b{display:block;font-size:18px;line-height:1.1;font-weight:700}
+.meta i{display:block;font-style:normal;font-size:14px;margin-top:4px}
+.del{position:absolute;top:8px;right:8px;padding:2px 8px;font-size:14px;box-shadow:3px 3px 0 var(--ink);background:var(--flame)}
+.eq{position:absolute;left:8px;top:8px;display:none;gap:3px;align-items:flex-end;height:22px;background:var(--ink);padding:4px 6px}
+.card.on .eq{display:flex}
+.eq u{width:4px;background:var(--sun);animation:b .7s infinite alternate;height:6px}
+.eq u:nth-child(2){animation-delay:.2s}.eq u:nth-child(3){animation-delay:.4s}
+body.paused .eq u{animation-play-state:paused}
+@keyframes b{to{height:16px}}
+@media (prefers-reduced-motion:reduce){.eq u{animation:none;height:12px}}
+.empty{color:var(--paper);font-size:20px}
+/* player */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--sun);border-top:4px solid var(--ink);padding:12px 20px;
+  display:grid;grid-template-columns:minmax(200px,1fr) minmax(260px,2fr) minmax(120px,1fr);gap:20px;align-items:center}
+#now{display:flex;gap:12px;align-items:center;min-width:0}
+#vid{width:96px;height:54px;border:3px solid var(--ink);background:var(--ink);flex:none;overflow:hidden}
+#vid iframe{width:100%;height:100%;display:block}
+#now div{min-width:0}
+#nt{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#na{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{display:flex;justify-content:center;gap:10px;margin-bottom:8px}
+.ctl button{padding:6px 12px;box-shadow:3px 3px 0 var(--ink);background:var(--paper)}
+.ctl button#pp{background:var(--flame);min-width:78px}
+.ctl button.act{background:var(--mint)}
+.seek{display:flex;gap:10px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;background:var(--paper);border:3px solid var(--ink);padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;background:var(--flame);border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:12px;height:18px;background:var(--flame);border:3px solid var(--ink);border-radius:0}
+input[type=range]:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#msg{font-size:13px;margin-top:6px;min-height:1em}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}.note{transform:none}
+  #bar{grid-template-columns:1fr;gap:8px;padding:10px 14px}
+  #vol{display:none}
+  body{padding-bottom:210px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Loose<span>Records</span></h1>
+    <p class="note">Tap a sleeve to play. Paste any YouTube or YouTube Music link below to add your own track.</p>
+  </header>
+  <div class="tools">
+    <input type="text" id="q" placeholder="Search your crate" aria-label="Search songs">
+    <input type="text" id="link" placeholder="Paste a YouTube / YouTube Music link" aria-label="Song link">
+    <input type="text" id="ttl" placeholder="Title – Artist (optional)" aria-label="Title and artist">
+    <button id="add">Add song</button>
+  </div>
+  <main class="grid" id="grid"></main>
+</div>
+
+<div id="bar">
+  <div id="now">
+    <div id="vid"><div id="yt"></div></div>
+    <div><div id="nt">Nothing playing</div><div id="na">Pick a sleeve</div></div>
+  </div>
+  <div>
+    <div class="ctl">
+      <button id="sh" aria-label="Shuffle">Shuffle</button>
+      <button id="pv" aria-label="Previous">Prev</button>
+      <button id="pp" aria-label="Play or pause">Play</button>
+      <button id="nx" aria-label="Next">Next</button>
+    </div>
+    <div class="seek"><span id="tc">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" aria-label="Seek"><span id="td">0:00</span></div>
+    <div id="msg" role="status"></div>
+  </div>
+  <div id="vol"><input type="range" id="vl" min="0" max="100" value="80" aria-label="Volume"></div>
+</div>
+
+<script>
+const BASE=[
+ ["dQw4w9WgXcQ","Never Gonna Give You Up","Rick Astley"],
+ ["fJ9rUzIMcZQ","Bohemian Rhapsody","Queen"],
+ ["JGwWNGJdvx8","Shape of You","Ed Sheeran"],
+ ["60ItHLz5WEA","Faded","Alan Walker"],
+ ["hT_nvWreIhg","Counting Stars","OneRepublic"],
+ ["RgKAFK5djSk","See You Again","Wiz Khalifa ft. Charlie Puth"],
+ ["OPf0YbXqDm0","Uptown Funk","Mark Ronson ft. Bruno Mars"],
+ ["YQHsXMglC9A","Hello","Adele"],
+ ["kXYiU_JCYtU","Numb","Linkin Park"],
+ ["e-ORhEE9VVg","Blank Space","Taylor Swift"],
+ ["09R8_2nJtjg","Sugar","Maroon 5"],
+ ["2Vv-BfVoq4g","Perfect","Ed Sheeran"]
+].map(([id,t,a])=>({id,t,a}));
+let extra=[];try{extra=JSON.parse(localStorage.getItem("loose-extra")||"[]")}catch(e){}
+let songs=[...BASE,...extra],view=songs,cur=-1,shuffle=false,ready=false,pending=null,player;
+const $=s=>document.getElementById(s);
+const COLS=["#ff8fb8","#ffd23f","#ff5a36","#8fe3c0","#2f4bd8","#0d0d0d"];
+
+// generated sleeve art: overprinted shapes, seeded by the video id
+function art(seed){
+  let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;
+  const r=()=>(h=(h*1664525+1013904223)>>>0)/4294967296;
+  const pick=()=>COLS[Math.floor(r()*5)];
+  const bg=pick();let s=`<rect width="100" height="100" fill="${bg}"/>`;
+  for(let i=0;i<4;i++){
+    const c=pick(),x=r()*100,y=r()*100,k=r(),z=18+r()*34;
+    s+=`<g style="mix-blend-mode:multiply" fill="${c}">`+
+      (k<.34?`<circle cx="${x}" cy="${y}" r="${z}"/>`:
+       k<.67?`<rect x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z*(.4+r())}" transform="rotate(${Math.floor(r()*4)*15} ${x} ${y})"/>`:
+       `<path d="M${x-z} ${y}a${z} ${z} 0 0 1 ${z*2} 0z"/>`)+`</g>`;
+  }
+  const dots=Math.floor(r()*3);
+  if(dots)for(let i=0;i<5;i++)for(let j=0;j<5;j++)s+=`<circle cx="${8+i*4}" cy="${86-j*4}" r="1.1" fill="#0d0d0d"/>`;
+  return `<svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  view=songs.filter(s=>(s.t+" "+s.a).toLowerCase().includes(q));
+  const g=$("grid");
+  if(!view.length){g.innerHTML='<p class="empty">No match. Try another word, or paste a link to add the song.</p>';return}
+  g.innerHTML=view.map(s=>{
+    const on=cur>=0&&songs[cur]&&songs[cur].id===s.id;
+    const isX=extra.some(e=>e.id===s.id);
+    return `<div style="position:relative"><button class="card${on?" on":""}" data-id="${s.id}" aria-label="Play ${esc(s.t)} by ${esc(s.a)}">
+      ${art(s.id)}<span class="eq"><u></u><u></u><u></u></span>
+      <span class="meta"><b>${esc(s.t)}</b><i>${esc(s.a)}</i></span></button>
+      ${isX?`<button class="del" data-del="${s.id}" aria-label="Remove ${esc(s.t)}">x</button>`:""}</div>`}).join("");
+}
+$("grid").addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]");
+  if(d){const id=d.dataset.del;extra=extra.filter(x=>x.id!==id);save();
+    const was=cur>=0?songs[cur].id:null;songs=[...BASE,...extra];cur=was?songs.findIndex(s=>s.id===was):-1;render();return}
+  const c=e.target.closest(".card");if(c)play(songs.findIndex(s=>s.id===c.dataset.id));
+});
+function save(){try{localStorage.setItem("loose-extra",JSON.stringify(extra))}catch(e){}}
+$("q").addEventListener("input",render);
+
+// add by link
+$("add").onclick=async()=>{
+  const m=$("link").value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+  if(!m){say("That doesn't look like a YouTube link. Copy it from the address bar or the Share button.");return}
+  const id=m[1];if(songs.some(s=>s.id===id)){say("That song is already in the crate.");return}
+  let t="Untitled",a="Unknown artist";const typed=$("ttl").value.trim();
+  if(typed){const p=typed.split(/\s+[-–]\s+/);t=p[0];a=p[1]||"Added by you"}
+  else{try{const j=await (await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id))).json();
+    if(j.title){t=j.title;a=(j.author_name||a).replace(/ - Topic$/,"")}}catch(e){}}
+  extra.push({id,t,a});save();songs=[...BASE,...extra];
+  $("link").value=$("ttl").value="";say("Added: "+t);render();
+};
+function say(t){$("msg").textContent=t}
+
+// YouTube player (official IFrame API)
+const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady=()=>{
+  const vars={controls:0,playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,disablekb:1};
+  if(location.protocol.startsWith("http"))vars.origin=location.origin;
+  player=new YT.Player("yt",{width:"96",height:"54",playerVars:vars,events:{
+    onReady:()=>{ready=true;player.setVolume(+$("vl").value);if(pending!==null){play(pending);pending=null}},
+    onStateChange:e=>{
+      const playing=e.data===1;
+      $("pp").textContent=playing?"Pause":"Play";
+      document.body.classList.toggle("paused",!playing);
+      if(e.data===0)next();
+    },
+    onError:()=>{say("This one can't play here. Skipping.");setTimeout(next,1200)}
+  }});
+};
+function play(i){
+  if(i<0)return;
+  if(!ready){pending=i;say("Loading player...");return}
+  cur=i;const s=songs[i];say("");
+  player.loadVideoById(s.id);
+  $("nt").textContent=s.t;$("na").textContent=s.a;
+  document.title=s.t+" · Loose Records";render();
+}
+function next(){
+  if(!songs.length)return;
+  let n=shuffle?Math.floor(Math.random()*songs.length):(cur+1)%songs.length;
+  if(shuffle&&songs.length>1&&n===cur)n=(n+1)%songs.length;
+  play(n);
+}
+function prev(){
+  if(ready&&player.getCurrentTime&&player.getCurrentTime()>4){player.seekTo(0,true);return}
+  play((cur-1+songs.length)%songs.length);
+}
+$("pp").onclick=()=>{
+  if(cur<0){play(0);return}
+  if(!ready)return;player.getPlayerState()===1?player.pauseVideo():player.playVideo();
+};
+$("nx").onclick=next;$("pv").onclick=prev;
+$("sh").onclick=()=>{shuffle=!shuffle;$("sh").classList.toggle("act",shuffle)};
+$("vl").oninput=e=>{if(ready)player.setVolume(+e.target.value)};
+const fmt=t=>{t=Math.floor(t||0);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+let drag=false;
+$("sk").addEventListener("input",()=>{drag=true});
+$("sk").addEventListener("change",e=>{
+  if(ready&&player.getDuration)player.seekTo(player.getDuration()*(+e.target.value/1000),true);drag=false});
+setInterval(()=>{
+  if(!ready||!player.getDuration||cur<0)return;
+  const d=player.getDuration(),t=player.getCurrentTime();
+  $("tc").textContent=fmt(t);$("td").textContent=fmt(d);
+  if(!drag&&d)$("sk").value=Math.round(t/d*1000);
+},500);
+document.body.classList.add("paused");
+render();
+</script>
+</body>
+</html>
